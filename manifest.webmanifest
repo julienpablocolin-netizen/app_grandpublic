@@ -1,0 +1,17 @@
+{
+  "name": "SimLoire, le jeu du partage de l'eau",
+  "short_name": "SimLoire",
+  "description": "Jeu pédagogique sur le partage de l'eau dans le bassin de la Loire.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4efdf",
+  "theme_color": "#1f74b5",
+  "icons": [
+    { "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

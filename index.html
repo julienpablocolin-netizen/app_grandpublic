@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimLoire, le jeu</title>
-<meta name="claude:search" content="Jeu vidéo pédagogique du bassin de la Loire, façon Sims : écran d'accueil, missions où l'on règle pluie, chaleur et usages puis construit haies, zones humides ou retenues dans les zones amont, médiane et aval, et un mode où l'on incarne un des six habitants pour choisir ses gestes d'économie d'eau. Carte 3D animée avec météo, flash info, étoiles, badges et confettis. Pour un stand sur le partage de l'eau.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="description" content="Jeu vidéo pédagogique du bassin de la Loire, façon Sims : écran d'accueil, missions où l'on règle pluie, chaleur et usages puis construit haies, zones humides ou retenues dans les zones amont, médiane et aval, et un mode où l'on incarne un des six habitants pour choisir ses gestes d'économie d'eau. Carte 3D animée avec météo, flash info, étoiles, badges et confettis. Pour un stand sur le partage de l'eau.">
+<meta name="theme-color" content="#1f74b5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icone-180.png">
+<link rel="stylesheet" href="fonts/polices.css">
 <link rel="stylesheet" href="css/simloire.css">
 </head>
 <body>
@@ -41,6 +44,7 @@
   <div class="iav" id="iAv"></div>
   <div class="ibad" id="iBad"></div>
   <button class="btn ghost" id="iReset" style="margin-top:14px">Recommencer à zéro</button>
+  <p class="small" style="margin:10px 0 0"><a href="sources.html">D'où viennent les chiffres ?</a></p>
  </div>
 </div>
 
@@ -67,7 +71,7 @@
   <div class="maphead"><h2 id="monthTitle">Le bassin en août</h2>
    <div class="play"><button class="btn" id="bPlay"><svg viewBox="0 0 20 20"><path id="pIco" d="M5 3l12 7-12 7z" fill="#fff"/></svg><span id="pTxt">Jouer l'année</span></button>
    <button class="btn ghost" id="bSpeed" title="Vitesse">x1</button><button class="btn ghost" id="b3d" aria-pressed="true">Vue 3D</button></div></div>
-  <div class="board d3" id="board"><svg id="map" viewBox="0 0 800 580" role="img" aria-label="Carte simplifiée du bassin de la Loire, des affluents et des points de mesure"></svg><div class="wx" id="wx" aria-hidden="true"></div></div>
+  <div class="board d3" id="board"><svg id="map" viewBox="0 0 800 580" role="group" aria-label="Carte simplifiée du bassin de la Loire, des affluents et des points de mesure"></svg><div class="wx" id="wx" aria-hidden="true"></div></div>
   <div class="months" id="months" aria-label="Mois de l'année"></div>
   <div class="legend"><span><i style="background:var(--ok)"></i>À l'équilibre</span><span><i style="background:var(--warn)"></i>Un peu basse</span><span><i style="background:var(--alert)"></i>Alerte</span><span><i style="background:var(--alert2)"></i>Alerte renforcée</span><span><i style="background:var(--crisis)"></i>Crise</span><span>Touche une épingle pour voir le débit de la rivière.</span></div>
   <div class="slegend" id="sLeg"></div>
@@ -109,7 +113,7 @@
   <div class="card"><h3>La solidarité de bassin</h3><p>L'eau prise en amont ne coule plus vers l'aval. Les décisions d'un territoire ont des effets sur tous les autres : on partage la même rivière, de la source jusqu'à l'estuaire.</p></div>
   <div class="card"><h3>Pas de solution magique</h3><p>Sobriété, solutions fondées sur la nature (haies, zones humides, reméandrage), stockage et partage : c'est le mélange des leviers, discuté ensemble, qui permet de résorber le déficit.</p></div>
  </div>
- <p class="note">Modèle simplifié à visée pédagogique, inspiré des enjeux de l'étude HMUC des axes Loire et Allier : les débits de référence sont calés sur des ordres de grandeur réels (modules, débits mensuels) et les seuils de Nevers, Cuffy, Gien et Montjean reprennent les valeurs de gestion (le débit à l'équilibre correspond au débit objectif d'étiage) ; les autres seuils et les débits d'alerte renforcée sont parfois approchés. Ce ne sont pas les résultats chiffrés de l'étude.</p>
+ <p class="note">Modèle simplifié à visée pédagogique, inspiré des enjeux de l'étude HMUC des axes Loire et Allier : les débits de référence sont calés sur des ordres de grandeur réels (modules, débits mensuels) et les seuils de Nevers, Cuffy, Gien et Montjean reprennent les valeurs de gestion (le débit à l'équilibre correspond au débit objectif d'étiage) ; les autres seuils et les débits d'alerte renforcée sont parfois approchés. Ce ne sont pas les résultats chiffrés de l'étude. <a href="sources.html">D'où viennent les chiffres ?</a></p>
 </section>
 </main>
 
@@ -152,6 +156,12 @@
 <script src="js/modele.js"></script>
 <script src="js/donnees.js"></script>
 <script src="js/jeu.js"></script>
+<script>
+// hors ligne : le service worker garde le jeu en cache (ne marche qu'en http(s), pas en ouvrant le fichier)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 </body>
 </html>

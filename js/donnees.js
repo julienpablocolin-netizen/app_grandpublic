@@ -37,18 +37,13 @@ const ACTS={
  ptge:{n:"Projet de territoire pour l'eau (PTGE)",c:8,max:1,kind:'Gouvernance',t:"Tous les usagers d'un territoire se mettent autour de la table pour fixer ensemble les volumes qu'on peut prélever sans abîmer la rivière, avec un programme d'actions partagé. Les prélèvements d'été baissent durablement."},
  gestbar:{n:'Coordonner tous les ouvrages du bassin',c:6,max:1,kind:'Gouvernance',t:"Grands barrages de soutien d'étiage, barrages hydroélectriques, retenues : en les gérant ensemble, avec des règles communes, les prévisions météo et les mesures de débit, on remplit au bon moment et on lâche l'eau là où elle manque. La même réserve soutient la rivière plus longtemps."},
  ret:{n:'Retenue de substitution',c:12,max:4,zone:1,kind:'Stockage',t:"On remplit un bassin l'hiver, quand la rivière a beaucoup d'eau, pour arroser l'été sans pomper dans la rivière. Points de vigilance : une partie de l'eau s'évapore, il ne faut prélever qu'en hautes eaux, et le partage de l'eau stockée se discute collectivement."},
- sobr:{n:"Économiser l'eau potable",c:8,max:2,kind:'Sobriété',t:"Réparer les fuites des réseaux (en France, environ un litre sur cinq se perd dans les tuyaux), installer des mousseurs, récupérer l'eau de pluie : chaque goutte économisée reste dans la rivière."},
- effic:{n:'Irriguer plus efficacement',c:10,max:2,kind:'Sobriété',t:"Goutte-à-goutte, sondes dans le sol, arrosage la nuit : on apporte l'eau juste où et quand la plante en a besoin, avec moins d'eau prélevée."},
- cult:{n:'Cultures moins gourmandes',c:6,max:2,kind:'Sobriété',t:"Choisir des cultures qui poussent avant l'été ou qui supportent la sécheresse (sorgho, céréales d'hiver, légumineuses…) réduit le besoin d'arroser au pire moment."},
- recyc:{n:"Recycler l'eau des usines",c:6,max:1,kind:'Sobriété',t:"Une usine peut réutiliser plusieurs fois la même eau en circuit fermé au lieu d'en pomper de la nouvelle dans la rivière."},
- refr:{n:'Refroidissement économe',c:8,max:1,kind:'Sobriété',t:"Les centrales électriques utilisent de l'eau pour refroidir leurs machines, et une partie s'évapore. Des circuits optimisés consomment moins."},
  partage:{n:'Plan de partage solidaire',c:5,max:1,kind:'Gouvernance',t:"Quand l'aval manque d'eau, tout le bassin fait un effort, pas seulement ceux qui habitent en bas. Les règles sont fixées à l'avance et discutées ensemble : c'est la solidarité amont-aval."},
  rehausse:{n:'Agrandir les grands barrages',c:30,max:1,kind:'Stockage',t:"Augmenter le volume stocké à Naussac et Villerest permet plus de soutien d'étiage. Mais c'est cher, long à construire, cela transforme une vallée, et il faut assez de pluie l'hiver pour remplir les réservoirs."}
 };
+// la mission de base : 100 points de budget (les anciennes missions « Été très sec » et « Climat 2050 »
+// ont été remplacées par les trois niveaux de LEVELS)
 const SCEN=[
- {id:'decouverte',n:'Découverte',b:100,p:{},goal:"Explore librement : change la pluie, la chaleur, les usages, construis des solutions et regarde la Loire réagir.",ok:()=>true},
- {id:'sec',n:'Été très sec',b:90,p:{rain:.9,summer:.75,dT:1},goal:"Objectif : passer l'été sans aucun mois de crise (rouge) et garder les poissons au-dessus de 70.",ok:(s,r)=>s.crisis==0&&s.mil>=70},
- {id:'c2050',n:'Climat 2050',b:100,p:{dT:2,summer:.8,winter:1.05},goal:"Objectif : résorber le déficit (moins de 10 000 000 m³ manquants) en gardant les agriculteurs au-dessus de 75.",ok:(s)=>s.def<10&&s.agri>=75},
+ {id:'decouverte',n:'Découverte',b:100,p:{},goal:"Explore librement : change la pluie, la chaleur, les usages, construis des solutions et regarde la Loire réagir.",ok:()=>true}
 ];
 const DEF={rain:1,summer:1,winter:1,dT:0,agri:1,urb:1,pop:1,irrig:1,ener:1,indu:1};
 // les trois niveaux de difficulté : l'année de référence

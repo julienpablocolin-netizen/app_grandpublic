@@ -174,12 +174,8 @@ function renderWho(){
 }
 
 /* ---------- onglets & commandes ---------- */
-const YEARS=[
- {n:'Année moyenne',c:{rain:1,summer:1,winter:1,dT:0},h:{mod:1,high:1,low:1}},
- {n:'Année humide',c:{rain:1.1,summer:1.05,winter:1,dT:0},h:{mod:1.1,high:1.3,low:1.1}},
- {n:'Année sèche',c:{rain:.9,summer:.8,winter:1,dT:1},h:{mod:.9,high:.95,low:.7}},
- {n:'Comme en 2026',c:{rain:.85,summer:.7,winter:1,dT:2},h:{mod:.8,high:.75,low:.5}},
- {n:'Climat 2100',c:{rain:.95,summer:.7,winter:1.1,dT:4},h:{mod:.9,high:1,low:.6}}];
+// l'année sèche de référence du badge « Zéro crise »
+const DRY_YEAR={n:'Année sèche',c:{rain:.9,summer:.8,winter:1,dT:1},h:{mod:.9,high:.95,low:.7}};
 function renderRes(){const el=$('resv');if(!el||!R)return;const m=S.m;
  const D=[['AL','Naussac','Allier',185],['HL','Villerest','Loire',132.6]];
  el.innerHTML=D.map(([k,n,riv,c0])=>{const cap=P.g.soutien?c0+60*P.g.rehausse:0,v=Math.max(0,R.months[m].dams[k]),r=R.rel[k][m],p=cap?v/cap*100:0;
@@ -479,7 +475,7 @@ const cSpent=c=>c.acts.reduce((s,a)=>s+(a.opts[selOf(c,a)][2]||0),0);
 const cSave=c=>c.hab?0:1-cNow(c)/cBase(c);
 const cStars=c=>{const v=c.hab?cNow(c):cSave(c)*100;return(c.hab?[50,70,90]:[15,30,45]).filter(t=>v>=t-1e-9).length;};
 function optVal(c,o){return c.hab?(o[1]?`+${o[1]} de bien-être`:'rien ne change'):c.mul?(o[1]==1?'au départ':`−${Math.round((1-o[1])*100)} % d'eau`):`${Math.round(o[1]).toLocaleString('fr-FR')} ${c.short}`;}
-function dryP(){const Y=YEARS[2],Q=JSON.parse(JSON.stringify(P));Object.assign(Q,Y.c);Q.hyd=Object.assign({},Y.h);return Q;}
+function dryP(){const Y=DRY_YEAR,Q=JSON.parse(JSON.stringify(P));Object.assign(Q,Y.c);Q.hyd=Object.assign({},Y.h);return Q;}
 
 function setMode(m){S.mode=m;document.body.dataset.mode=m;
  document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==m));
@@ -515,7 +511,7 @@ function renderSide(){const c=CUR,now=cNow(c),base=cBase(c),st=cStars(c),sp=cSpe
   h+=`<h3>Mon eau</h3><div class="tankrow"><svg class="tank" viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="tk"><rect x="12" y="12" width="76" height="106" rx="8"/></clipPath></defs><rect x="8" y="8" width="84" height="114" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="4"/><g clip-path="url(#tk)"><rect x="0" y="${y}" width="100" height="120" fill="#4fa3d6"/><path class="wave" d="M0 ${y}q12.5-6 25 0t25 0 25 0 25 0 25 0 25 0v8H0z" fill="#7cc3f0"/></g></svg>
   <div><b class="bign">${Math.round(now).toLocaleString('fr-FR')}</b><span class="unit">${esc(c.unit)}</span><span class="was">Au départ : ${Math.round(base).toLocaleString('fr-FR')}</span><span class="sv ${sv>=0?'up':'down'}">${sv>=0?'−':'+'}${Math.abs(Math.round(sv*100))} %</span></div></div>
   <div class="savebar"><i style="width:${Math.max(0,Math.min(60,sv*100))/60*100}%"></i>${[15,30,45].map(t=>`<u style="left:${t/60*100}%"><em>${t} %</em></u>`).join('')}</div>`;}
- h+=`<div class="stars3" aria-label="${st} étoile${st>1?'s':''} sur 3">${[0,1,2].map(i=>starSvg(i<st)).join('')}</div>`;
+ h+=`<div class="stars3" role="img" aria-label="${st} étoile${st>1?'s':''} sur 3">${[0,1,2].map(i=>starSvg(i<st)).join('')}</div>`;
  h+=`<div class="coins"><span>Pièces</span>${Array.from({length:c.coins},(_,i)=>`<i class="${i<sp?'used':''}"></i>`).join('')}<b>${c.coins-sp} / ${c.coins}</b></div>`;
  h+=effectBox(c);
  h+=`<button class="btn wide" id="cmApply">Valider ces gestes</button><button class="btn ghost wide" id="cmReset">Recommencer</button>`;
@@ -832,3 +828,24 @@ HAB_IDS.forEach(id=>{const c=CHARS[id];CR[c.key]=Math.min(.9,Math.max(0,cSave(c)
 document.querySelectorAll('#people .pp').forEach((el,i)=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',PEOPLE[i].id=='mil'?PEOPLE[i].n:'Choisir les gestes de '+PEOPLE[i].n);
  el.onclick=()=>openChar(PEOPLE[i].id);el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openChar(PEOPLE[i].id);}};});
 setSnd(SND);setMode('basin');objUpdate();renderCR();fxMonth();openIntro();
+
+/* ---------- accessibilité : garder le focus clavier dans les fenêtres ouvertes ---------- */
+(function(){
+ const MODALS=['dlg','charMode','intro'];// de la plus haute à la plus basse
+ const isOpen=el=>el&&(el.classList.contains('dlg')?el.classList.contains('open'):!el.hidden);
+ const top=()=>MODALS.map(id=>$(id)).find(isOpen);
+ const focusables=el=>[...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(e=>e.getClientRects().length);
+ document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=top();if(!m)return;const f=focusables(m);
+  if(!f.length){e.preventDefault();return;}
+  const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}
+  else if(!e.shiftKey&&(i<0||i==f.length-1)){e.preventDefault();f[0].focus();}});
+ // à l'ouverture, amener le focus dans la fenêtre ; à la fermeture, le rendre là où il était
+ let cur=top()||null,back=null;
+ const sync=()=>{const m=top()||null;if(m===cur)return;
+  if(m){if(!cur)back=document.activeElement;if(!m.contains(document.activeElement)){const f=focusables(m);if(f.length)f[0].focus();}}
+  else if(back&&document.contains(back)&&back!==document.body){back.focus();back=null;}
+  cur=m;};
+ const obs=new MutationObserver(()=>setTimeout(sync));
+ MODALS.forEach(id=>{const el=$(id);if(el)obs.observe(el,{attributes:true,attributeFilter:['class','hidden']});});
+})();
