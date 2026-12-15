@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimLoire, le jeu</title>
+<meta name="description" content="Jeu vidéo pédagogique du bassin de la Loire, façon Sims : écran d'accueil, missions où l'on règle pluie, chaleur et usages puis construit haies, zones humides ou retenues dans les zones amont, médiane et aval, et un mode où l'on incarne un des six habitants pour choisir ses gestes d'économie d'eau. Carte 3D animée avec météo, flash info, étoiles, badges et confettis. Pour un stand sur le partage de l'eau.">
+<meta name="theme-color" content="#1f74b5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icone-180.png">
+<link rel="stylesheet" href="fonts/polices.css">
+<link rel="stylesheet" href="css/simloire.css">
+</head>
+<body>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="iT" hidden>
+ <svg class="ibg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="iSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"/><stop offset=".6" stop-color="#d9f0fb"/></linearGradient>
+  <linearGradient id="iRiv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa3d6"/><stop offset="1" stop-color="#1f74b5"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#iSky)"/>
+  <circle cx="1010" cy="140" r="70" fill="#ffd95a"/><circle cx="1010" cy="140" r="100" fill="#ffd95a" opacity=".25"/>
+  <path d="M0 470 Q160 360 330 430 T660 400 T980 380 T1200 420 V800 H0Z" fill="#9fd08a"/>
+  <path d="M0 540 Q200 460 420 520 T860 500 T1200 520 V800 H0Z" fill="#7fbf6a"/>
+  <path d="M-50 640 Q250 560 520 620 T1000 600 T1300 620 V800 H-50Z" fill="url(#iRiv)"/>
+  <g class="wv"><path d="M0 660q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0" stroke="#bfe3f7" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/></g>
+  <g class="wv2"><path d="M0 710q60-14 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0" stroke="#bfe3f7" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></g>
+  <g fill="#3f8f3a"><circle cx="120" cy="450" r="26"/><circle cx="160" cy="440" r="32"/><circle cx="1080" cy="430" r="28"/><circle cx="1120" cy="420" r="22"/><circle cx="760" cy="470" r="20"/></g>
+ </svg>
+ <div class="ibox">
+  <div class="ilogo"><svg viewBox="0 0 38 44" aria-hidden="true"><path d="M19 2C12 14 4 22 4 29a15 15 0 0 0 30 0C34 22 26 14 19 2Z" fill="#4fa3d6" stroke="#fff" stroke-width="3"/><path d="M11 30c0 5 4 8 8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+  <h1 id="iT">SimLoire</h1>
+  <p class="itag">Le jeu du partage de l'eau</p>
+  <p class="ilead">Pluie, chaleur, champs, villes, centrales… Deviens le gardien de la Loire et partage l'eau entre la nature et les humains, de la source jusqu'à l'océan.</p>
+  <p class="ilevt">Choisis ton année : c'est ton niveau de difficulté</p>
+  <div class="ilev" id="iLev" role="radiogroup" aria-label="Choisis ton année"></div>
+  <div class="ibtns"><button class="btn big" id="iBasin">Jouer</button><button class="btn big quiz" id="iQuiz">C'est quoi ton niv'eau ?</button><button class="btn big ghost2" id="iHow">Comment jouer ?</button></div>
+  <div class="ihow" id="iHowBox" hidden><ol>
+   <li><b>1</b><span><strong>Choisis ton année</strong> : moyenne (facile), comme en 2026 (moyen) ou climat 2100 (difficile).</span></li>
+   <li><b>2</b><span><strong>Commence par les habitants</strong> : choisis les gestes de Léa, Paul, Inès, Karim et Tom pour économiser l'eau.</span></li>
+   <li><b>3</b><span><strong>Joue l'année</strong> : les mois défilent et les rivières changent de couleur. Objectif : aucun mois de crise et un bassin équilibré.</span></li>
+   <li><b>4</b><span><strong>Si ça ne passe pas, agis sur le bassin versant</strong> : haies, zones humides, têtes de bassin, règles de partage… puis rejoue pour gagner des étoiles.</span></li>
+  </ol><p class="small" style="margin:0 0 10px">Sur téléphone ou tablette : balaie l'écran vers la gauche pour revenir en arrière.</p><button class="btn ghost" id="iHowBack">Fermer</button></div>
+  <div class="iav" id="iAv"></div>
+  <div class="ibad" id="iBad"></div>
+  <button class="btn ghost" id="iReset" style="margin-top:14px">Recommencer à zéro</button>
+  <p class="small" style="margin:10px 0 0"><a href="sources.html">D'où viennent les chiffres ?</a></p>
+ </div>
+</div>
+
+<header class="top"><div class="wrap">
+ <div class="logo"><svg class="drop" viewBox="0 0 38 44" aria-hidden="true"><path d="M19 2C12 14 4 22 4 29a15 15 0 0 0 30 0C34 22 26 14 19 2Z" fill="#9fd0f0" stroke="#fff" stroke-width="3"/><path d="M11 30c0 5 4 8 8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+ <div><h1>SimLoire</h1><p>Le jeu du partage de l'eau</p></div></div>
+ <nav class="modes" aria-label="Modes de jeu"><button data-mode="basin" aria-pressed="true">Le jeu</button><button data-mode="quiz" aria-pressed="false">Le quiz</button><button id="bMenu">Menu</button><button id="bSnd" class="snd" aria-label="Couper le son"></button></nav>
+ <nav class="scen" id="scen" aria-label="Missions" style="display:none"></nav>
+</div></header>
+<section class="mission"><div class="wrap">
+ <div><b id="mTitle"></b><div id="mGoal" class="small" style="color:var(--ink)"></div><ol id="mRules" class="rules"></ol><div id="mObj" class="obj"></div></div>
+ <div class="kpis">
+  <div class="kpi">Déficit d'eau en été<strong id="kDef">–</strong></div>
+  <div class="kpi">Équilibre du bassin<strong id="kScore">–</strong></div>
+  <div class="kpi">Budget restant<strong id="kBud">–</strong></div>
+ </div>
+</div></section>
+
+<main class="wrap">
+<div id="charMode" class="hdlg" hidden role="dialog" aria-modal="true" aria-label="Les gestes d'un habitant"><div class="hbox" id="cmPlay"></div></div>
+<section id="quizMode" class="qz" hidden></section>
+<div class="stage">
+ <section class="card mapbox" aria-label="Carte du bassin">
+  <div class="maphead"><h2 id="monthTitle">Le bassin en août</h2>
+   <div class="play"><button class="btn" id="bPlay"><svg viewBox="0 0 20 20"><path id="pIco" d="M5 3l12 7-12 7z" fill="#fff"/></svg><span id="pTxt">Jouer l'année</span></button>
+   <button class="btn ghost" id="bSpeed" title="Vitesse">x1</button><button class="btn ghost" id="b3d" aria-pressed="true">Vue 3D</button></div></div>
+  <div class="board d3" id="board"><svg id="map" viewBox="0 0 800 580" role="group" aria-label="Carte simplifiée du bassin de la Loire, des affluents et des points de mesure"></svg><div class="wx" id="wx" aria-hidden="true"></div></div>
+  <div class="months" id="months" aria-label="Mois de l'année"></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>À l'équilibre</span><span><i style="background:var(--warn)"></i>Un peu basse</span><span><i style="background:var(--alert)"></i>Alerte</span><span><i style="background:var(--alert2)"></i>Alerte renforcée</span><span><i style="background:var(--crisis)"></i>Crise</span><span>Touche une épingle pour voir le débit de la rivière.</span></div>
+  <div class="slegend" id="sLeg"></div>
+ </section>
+
+ <section class="card people" aria-label="Les habitants du bassin">
+  <h2>Les habitants du bassin</h2>
+  <p class="small" style="margin:0">Le losange au-dessus de chacun montre son humeur ce mois-ci. La barre montre son bilan sur l'année. <b>Touche un habitant pour choisir ses gestes.</b></p>
+  <div id="people"></div>
+ </section>
+</div>
+
+<div class="lower">
+ <section class="card ctl" aria-label="Commandes du jeu">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panel"></div>
+  <div class="tip" id="tip" aria-live="polite"></div>
+ </section>
+
+ <section class="card hyd" aria-label="Débit de la rivière">
+  <h2 id="hTitle">Débit de la Loire à Gien</h2>
+  <div class="chips" id="stations" style="margin-top:8px"></div>
+  <div class="fig" id="fig"><svg id="hydro"></svg></div>
+  <p class="kidq" id="kidQ"></p>
+  <div class="hl"><span><i style="border-color:var(--blue)"></i>La rivière cette année</span><span><i style="border-color:var(--mute);border-top-style:dashed"></i>La rivière si personne ne prenait d'eau</span></div>
+  <div class="thr" id="thr"></div>
+  <div class="who"><h3 style="font-size:18px;margin-top:10px" id="whoT">Qui consomme l'eau en amont ?</h3><div id="who"></div>
+  <p class="small" id="whoNote"></p></div>
+ </section>
+</div>
+
+<section class="learn">
+ <h2>Pour comprendre le partage de l'eau</h2>
+ <div class="lg">
+  <div class="card"><h3>Le cycle de l'eau</h3><p>La pluie qui tombe sur le bassin prend trois chemins : une partie s'évapore ou est bue par les plantes, une partie ruisselle vite vers la rivière, une partie s'infiltre et recharge les nappes qui nourrissent la rivière l'été.</p></div>
+  <div class="card"><h3>L'étiage</h3><p>C'est la période des basses eaux, en été et au début de l'automne. Il pleut moins, il fait chaud, et c'est justement quand on a le plus besoin d'eau pour arroser, refroidir et se rafraîchir.</p></div>
+  <div class="card"><h3>Les seuils de la rivière</h3><p>Au-dessus du débit à l'équilibre, il y a assez d'eau pour la nature et pour tous les usages. En dessous viennent le débit seuil d'alerte, puis le débit d'alerte renforcée : on limite de plus en plus les prélèvements. Sous le débit de crise, seules l'eau du robinet et la vie de la rivière comptent.</p></div>
+  <div class="card"><h3>Le déficit structurel</h3><p>Quand, la plupart des années, on prélève plus que ce que la rivière peut donner en été sans passer sous le débit à l'équilibre, le déficit est dit structurel. Il faut alors changer durablement les choses, pas seulement gérer les crises.</p></div>
+  <div class="card"><h3>La solidarité de bassin</h3><p>L'eau prise en amont ne coule plus vers l'aval. Les décisions d'un territoire ont des effets sur tous les autres : on partage la même rivière, de la source jusqu'à l'estuaire.</p></div>
+  <div class="card"><h3>Pas de solution magique</h3><p>Sobriété, solutions fondées sur la nature (haies, zones humides, reméandrage), stockage et partage : c'est le mélange des leviers, discuté ensemble, qui permet de résorber le déficit.</p></div>
+ </div>
+ <p class="note">Modèle simplifié à visée pédagogique, inspiré des enjeux de l'étude HMUC des axes Loire et Allier : les débits de référence sont calés sur des ordres de grandeur réels (modules, débits mensuels) et les seuils de Nevers, Cuffy, Gien et Montjean reprennent les valeurs de gestion (le débit à l'équilibre correspond au débit objectif d'étiage) ; les autres seuils et les débits d'alerte renforcée sont parfois approchés. Ce ne sont pas les résultats chiffrés de l'étude. <a href="sources.html">D'où viennent les chiffres ?</a></p>
+</section>
+</main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="card">
+ <h2 id="dT" style="font-size:30px">Bilan de l'année</h2>
+ <div class="stars" id="dStars"></div>
+ <div class="sc" id="dSc"></div>
+ <ul id="dMsg"></ul>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="dNext" hidden>Passer au bassin versant</button><button class="btn" id="dAgain">Rejouer l'année</button><button class="btn ghost" id="dClose">Modifier mes choix</button></div>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-house" viewBox="0 0 20 20"><path d="M3 10 10 4l7 6v7H3z" fill="#f4f1ea" stroke="#5b6f74" stroke-width="1.2"/><path d="M2 10.5 10 3.5l8 7" fill="none" stroke="#c8553d" stroke-width="2.4" stroke-linecap="round"/><rect x="8.5" y="12" width="3" height="5" fill="#5b6f74"/></symbol>
+ <symbol id="i-pivot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#e6cf6a" stroke="#b49a2e"/><path d="M10 10 L17 6" stroke="#6b7c85" stroke-width="1.6"/><circle cx="10" cy="10" r="1.6" fill="#6b7c85"/></symbol>
+ <symbol id="i-tower" viewBox="0 0 20 24"><path d="M5 22c1.5-5 1.5-10 0-15h10c-1.5 5-1.5 10 0 15z" fill="#dfe5e8" stroke="#6b7c85"/><path d="M8 6c-2-2 0-5 3-4 2-2 6 0 4 3" fill="#fff" stroke="#c7d0d4"/></symbol>
+ <symbol id="i-dam" viewBox="0 0 24 16"><rect x="1" y="3" width="22" height="10" rx="2" fill="#9aa7ad" stroke="#56646b"/><path d="M4 13v-6M9 13v-6M15 13v-6M20 13v-6" stroke="#56646b"/></symbol>
+ <symbol id="a-haies" viewBox="0 0 40 40"><rect x="3" y="27" width="34" height="4" rx="2" fill="#8a6a3c"/><circle cx="9" cy="22" r="7" fill="#3f8f3a"/><circle cx="20" cy="18" r="8" fill="#56a845"/><circle cx="31" cy="22" r="7" fill="#3f8f3a"/></symbol>
+ <symbol id="a-zh" viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="17" ry="8" fill="#5bb3c9"/><path d="M10 26V12M14 26V15M27 26V11M31 26V16" stroke="#3f7f3a" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="10" cy="11" rx="2" ry="4" fill="#7a5530"/><ellipse cx="27" cy="10" rx="2" ry="4" fill="#7a5530"/></symbol>
+ <symbol id="a-meandre" viewBox="0 0 40 40"><path d="M4 8c14 0 14 10 2 12s-2 14 14 12 12-14 18-12" fill="none" stroke="#1f74b5" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="10" r="5" fill="#56a845"/></symbol>
+ <symbol id="a-desimp" viewBox="0 0 40 40"><rect x="3" y="24" width="34" height="11" rx="3" fill="#9aa7ad"/><rect x="12" y="24" width="16" height="11" fill="#8a6a3c"/><circle cx="20" cy="15" r="9" fill="#56a845"/><rect x="18.5" y="18" width="3" height="8" fill="#7a5530"/></symbol>
+ <symbol id="a-ret" viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="24" rx="6" fill="#c9b27c"/><rect x="8" y="13" width="24" height="16" rx="4" fill="#4fa3d6"/><path d="M12 20h6M20 24h8" stroke="#bfe3f7" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="a-sobr" viewBox="0 0 40 40"><path d="M8 10h16v6h6v4" fill="none" stroke="#6b7c85" stroke-width="4" stroke-linecap="round"/><path d="M30 24c-3 5-4 7-4 9a4 4 0 0 0 8 0c0-2-1-4-4-9z" fill="#4fa3d6"/><rect x="5" y="6" width="6" height="8" rx="2" fill="#f08a24"/></symbol>
+ <symbol id="a-effic" viewBox="0 0 40 40"><path d="M4 30h32" stroke="#8a6a3c" stroke-width="4"/><path d="M4 14h32" stroke="#6b7c85" stroke-width="3"/><path d="M10 17v4M20 17v4M30 17v4" stroke="#4fa3d6" stroke-width="3" stroke-linecap="round"/><path d="M10 30v-5M20 30v-6M30 30v-5" stroke="#56a845" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="a-cult" viewBox="0 0 40 40"><path d="M20 36V10" stroke="#8a6a3c" stroke-width="2.5"/><ellipse cx="20" cy="9" rx="5" ry="7" fill="#c8553d"/><path d="M20 24c-6-2-10-6-10-10 5 1 9 4 10 10zM20 20c6-2 9-5 9-9-5 1-8 4-9 9z" fill="#56a845"/></symbol>
+ <symbol id="a-refr" viewBox="0 0 40 40"><use href="#i-tower" x="6" y="4" width="28" height="34"/></symbol>
+ <symbol id="a-recyc" viewBox="0 0 40 40"><rect x="6" y="14" width="22" height="20" fill="#9aa7ad"/><path d="M6 14l7-6v6l7-6v6l8-6v26" fill="#b4bec2"/><rect x="28" y="6" width="5" height="28" fill="#6b777c"/><path d="M12 38a10 10 0 0 0 18-4" fill="none" stroke="#4fa3d6" stroke-width="3" stroke-linecap="round"/><path d="M29 30l2 5 4-3" fill="none" stroke="#4fa3d6" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="a-partage" viewBox="0 0 40 40"><circle cx="12" cy="14" r="6" fill="#f08a24"/><circle cx="28" cy="14" r="6" fill="#1f74b5"/><path d="M4 34c0-8 4-12 8-12s6 2 8 5c2-3 4-5 8-5s8 4 8 12z" fill="#56a845"/></symbol>
+ <symbol id="a-rehausse" viewBox="0 0 40 40"><path d="M2 30h36" stroke="#4fa3d6" stroke-width="10"/><rect x="14" y="8" width="12" height="26" rx="2" fill="#9aa7ad" stroke="#56646b"/><path d="M20 4v8M16 8l4-4 4 4" stroke="#f08a24" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="a-tourb" viewBox="0 0 40 40"><path d="M2 32Q10 14 20 16T38 30V36H2Z" fill="#6f8f45"/><circle cx="12" cy="24" r="3.2" fill="#a8cf6a"/><circle cx="18" cy="21" r="2.6" fill="#c3e08a"/><circle cx="27" cy="23" r="3" fill="#a8cf6a"/><path d="M20 22c0 5-6 8-14 11" stroke="#4fa3d6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 6c-2.5 3.5-4 5.5-4 7.5a4 4 0 0 0 8 0c0-2-1.5-4-4-7.5z" fill="#4fa3d6"/></symbol>
+ <symbol id="a-recharge" viewBox="0 0 40 40"><rect x="3" y="5" width="34" height="9" rx="3" fill="#4fa3d6"/><rect x="3" y="16" width="34" height="9" fill="#b98f5a"/><rect x="3" y="27" width="34" height="9" rx="3" fill="#7cc3f0"/><path d="M13 9v16M9 21l4 4 4-4M27 9v16M23 21l4 4 4-4" stroke="#14313f" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="a-fuites" viewBox="0 0 40 40"><rect x="3" y="13" width="34" height="9" rx="2" fill="#9aa7ad" stroke="#56646b"/><rect x="16" y="11" width="7" height="13" rx="1.5" fill="#6b777c"/><path d="M24 4l5 5-4 4-5-5z" fill="#f08a24"/><circle cx="29" cy="6" r="4" fill="none" stroke="#f08a24" stroke-width="3"/><path d="M11 25c-2.5 3.5-4 5.5-4 7.5a4 4 0 0 0 8 0c0-2-1.5-4-4-7.5z" fill="#4fa3d6"/><path d="M6 37l10-10" stroke="#d63c2f" stroke-width="2.5" stroke-linecap="round"/></symbol>
+ <symbol id="a-reut" viewBox="0 0 40 40"><circle cx="12" cy="18" r="9" fill="#bfe3f7" stroke="#56646b" stroke-width="2"/><circle cx="12" cy="18" r="4" fill="#4fa3d6"/><path d="M22 18h8" stroke="#4fa3d6" stroke-width="3" stroke-linecap="round"/><path d="M27 14l4 4-4 4" stroke="#4fa3d6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 36v-7M31 36v-9M36 36v-6" stroke="#56a845" stroke-width="3" stroke-linecap="round"/><path d="M3 36h34" stroke="#8a6a3c" stroke-width="2"/></symbol>
+ <symbol id="a-interco" viewBox="0 0 40 40"><path d="M4 8h12l-2 9H6z" fill="#9aa7ad" stroke="#56646b"/><rect x="9" y="17" width="2.5" height="17" fill="#6b777c"/><path d="M24 8h12l-2 9h-8z" fill="#9aa7ad" stroke="#56646b"/><rect x="28.5" y="17" width="2.5" height="17" fill="#6b777c"/><path d="M11 29h18" stroke="#4fa3d6" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="29" r="3.5" fill="#f08a24" stroke="#fff" stroke-width="1.5"/></symbol>
+ <symbol id="a-ptge" viewBox="0 0 40 40"><rect x="7" y="4" width="22" height="28" rx="3" fill="#fff" stroke="#56646b" stroke-width="2"/><path d="M11 11h14M11 16h14M11 21h9" stroke="#9aa7ad" stroke-width="2" stroke-linecap="round"/><path d="M18 24c-2 3-3 4.5-3 6a3 3 0 0 0 6 0c0-1.5-1-3-3-6z" fill="#4fa3d6"/><circle cx="30" cy="30" r="7" fill="#3bb54a"/><path d="M26.5 30l2.5 2.5 4.5-4.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="a-gestbar" viewBox="0 0 40 40"><path d="M2 33h36" stroke="#4fa3d6" stroke-width="5"/><use href="#i-dam" x="2" y="15" width="26" height="18"/><circle cx="30" cy="12" r="8" fill="#fff" stroke="#16495f" stroke-width="2"/><path d="M30 12l3.5-4.5" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="12" r="1.6" fill="#16495f"/></symbol>
+ <symbol id="a-soutien" viewBox="0 0 40 40"><use href="#i-dam" x="4" y="12" width="32" height="20"/></symbol>
+ <symbol id="a-quiz" viewBox="0 0 40 40"><path d="M6 6h28a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H18l-8 7v-7H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#4fa3d6"/><path d="M15.5 13.5a4.5 4.5 0 1 1 6.6 4c-1.6.9-2.1 1.7-2.1 3.2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="25" r="1.9" fill="#fff"/></symbol>
+</defs></svg>
+
+<script src="js/modele.js"></script>
+<script src="js/donnees.js"></script>
+<script src="js/jeu.js"></script>
+<script>
+// hors ligne : le service worker garde le jeu en cache (ne marche qu'en http(s), pas en ouvrant le fichier)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

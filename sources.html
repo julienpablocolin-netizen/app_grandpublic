@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimLoire : d'où viennent les chiffres</title>
+<meta name="description" content="Sources des débits, seuils et ordres de grandeur utilisés dans SimLoire, le jeu du partage de l'eau.">
+<meta name="theme-color" content="#1f74b5">
+<link rel="icon" href="icons/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/polices.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efdf,#0e1b22);--panel:light-dark(#fffdf6,#152a33);--ink:light-dark(#14313f,#e8f1f2);--mute:light-dark(#4f6267,#a9bec2);--line:light-dark(#e1d8bd,#25424d);--blue:light-dark(#1f74b5,#7cc0ec)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1}
+h1{font-size:clamp(34px,6vw,48px);color:var(--blue);margin:8px 0 4px}
+h2{font-size:24px;margin:28px 0 6px}
+a{color:var(--blue);font-weight:700}
+section{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:4px 20px 14px;margin-top:16px}
+li{margin:6px 0}
+.mute{color:var(--mute)}
+.back{display:inline-block;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Retour au jeu</a>
+<h1>D'où viennent les chiffres ?</h1>
+<p>SimLoire est un <strong>modèle simplifié à visée pédagogique</strong>. Ses débits et ses seuils sont calés sur des ordres de grandeur réels, mais ce ne sont ni des prévisions ni les résultats chiffrés d'une étude. Voici où trouver les données de référence.</p>
+
+<section>
+<h2>Débits des rivières</h2>
+<ul>
+<li><a href="https://www.hydro.eaufrance.fr/">Hydroportail</a> (Eaufrance) : débits mesurés et statistiques (modules, débits mensuels) des stations de Nevers, Cuffy, Gien, Tours, Nouâtre et Montjean.</li>
+<li>Bulletins de situation hydrologique du bassin Loire-Bretagne, par exemple <a href="https://www.centre-val-de-loire.developpement-durable.gouv.fr/IMG/pdf/2026_07_bsh_bassin_loire_bretagne.pdf">celui de juillet 2026</a> (DREAL Centre-Val de Loire), pour le niveau « Comme en 2026 ».</li>
+</ul>
+</section>
+
+<section>
+<h2>Seuils de gestion (équilibre, alerte, crise)</h2>
+<ul>
+<li>SDAGE Loire-Bretagne 2022-2027 : débits objectifs d'étiage (DOE) et débits de crise aux points nodaux, chapitre 7 sur la gestion quantitative. Voir aussi la <a href="https://www.centre-val-de-loire.developpement-durable.gouv.fr/IMG/pdf/sdage_fiche6.1gestion_quantitative.pdf">fiche de lecture sur la gestion quantitative</a>.</li>
+<li>Arrêtés cadres sécheresse des départements et communiqués des préfectures, par exemple <a href="https://www.prefectures-regions.gouv.fr/centre-val-de-loire/Actualites/Principales/Faibles-debits-de-la-Loire-et-de-l-Allier">« Faibles débits de la Loire et de l'Allier »</a>, pour les seuils d'alerte et les restrictions.</li>
+<li><a href="https://www.gesteau.fr/">Gest'eau</a> : documents des SAGE et guide des études HMUC (hydrologie, milieux, usages, climat).</li>
+</ul>
+<p class="mute">Les seuils de Nevers, Cuffy, Gien et Montjean reprennent les valeurs de gestion. Ceux du Cher à Tours et de la Vienne à Nouâtre sont approchés.</p>
+</section>
+
+<section>
+<h2>Barrages de Naussac et Villerest</h2>
+<ul>
+<li>Établissement public Loire : gestion du soutien d'étiage de la Loire et de l'Allier par les deux barrages.</li>
+<li><a href="https://www.reussir.fr/agriculture-massif-central/naussac-un-barrage-qui-assure-le-soutien-detiage-de-la-loire-et-de-lallier">Naussac, un barrage qui assure le soutien d'étiage de la Loire et de l'Allier</a> (Réussir).</li>
+<li><a href="https://metropole.nantes.fr/actualites/loire-trop-d-eau-ou-pas-assez-comment-le-niveau-est-il-regule">Nantes Métropole : comment le niveau de la Loire est-il régulé ?</a>, une explication grand public.</li>
+</ul>
+</section>
+
+<section>
+<h2>Usages et sobriété</h2>
+<ul>
+<li><a href="https://www.services.eaufrance.fr/">Observatoire des services d'eau (SISPEA)</a> : rendement des réseaux d'eau potable, d'où vient l'ordre de grandeur « environ un litre sur cinq perdu en fuites ».</li>
+<li><a href="https://www.ecologie.gouv.fr/dossiers/comment-mieux-gerer-ressource-eau/plan-eau">Plan Eau</a> (2023) : objectif de 10 % d'eau prélevée en moins d'ici 2030.</li>
+<li><a href="https://bnpe.eaufrance.fr/">Banque nationale des prélèvements quantitatifs en eau (BNPE)</a> : volumes prélevés par usage (eau potable, irrigation, énergie, industrie).</li>
+</ul>
+</section>
+
+<p class="mute">Une source manque ou un chiffre vous semble faux ? Signalez-le sur le dépôt du projet pour qu'on le corrige.</p>
+</main>
+</body>
+</html>
