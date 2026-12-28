@@ -3,6 +3,7 @@
   "private": true,
   "description": "SimLoire, le jeu du partage de l'eau dans le bassin de la Loire",
   "scripts": {
+    "build": "node scripts/construire.js",
     "test": "node --test tests/*.test.js"
   }
 }

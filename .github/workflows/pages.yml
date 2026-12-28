@@ -25,12 +25,15 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Préparer le site
         run: |
-          mkdir -p _site
-          cp -r index.html $(ls -d css js fonts icons sources.html manifest.webmanifest sw.js 2>/dev/null) _site/
+          npm run build
+          rm dist/404.html # son lien vise la racine du domaine, valable sur Netlify seulement
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

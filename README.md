@@ -8,6 +8,10 @@ On choisit une année (moyenne, comme en 2026, climat 2100), puis on aide six ha
 A ce lien : https://julienpablocolin-netizen.github.io/app_grandpublic/
 
 
+## Mettre en ligne sur Netlify
+
+`npm run build` prépare le dossier `dist/`, à déposer sur https://app.netlify.com/drop. Si le dépôt est relié à Netlify, `netlify.toml` fait tout automatiquement.
+
 ## Avertissement
 
 SimLoire est un modèle simplifié à visée pédagogique. Ses débits et seuils sont calés sur des ordres de grandeur réels, mais ce ne sont ni des prévisions ni des résultats d'étude. Voir `sources.html`.

@@ -196,7 +196,7 @@ function renderPanel(){
  if(S.tab=='hab'){const s0=habScore0();
   h+=`<p class="stepi"><b>Étape 1 : les gestes de chacun.</b> Chaque habitant peut économiser l'eau à sa façon. Touche un habitant pour choisir ses gestes, puis joue l'année.</p><div class="hlist">`;
   HAB_IDS.forEach(id=>{const c=CHARS[id],v=Math.round(Math.max(0,cSave(c))*100),st=cStars(c);
-   h+=`<button class="hrow" data-c="${id}" style="--cc:${c.col}"><span class="hav">${avatarNoId(c.av)}</span><span class="hmid"><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span><span class="hsv${v>0?' on':''}">${v>0?'−'+v+' % d’eau':'gestes à choisir'}</span><span class="hst" role="img" aria-label="${st} étoile${st>1?'s':''} sur 3">${[0,1,2].map(i=>starSvg(i<st)).join('')}</span></button>`;});
+   h+=`<button class="hrow" data-c="${id}" style="--cc:${c.col}"><span class="hav ${stCls(c)}">${avatarNoId(c.av)}</span><span class="hmid"><b>${esc(c.name)}</b><small>${esc(c.role)}</small></span><span class="hsv${v>0?' on':''}">${v>0?'−'+v+' % d’eau':'gestes à choisir'}</span><span class="hst" role="img" aria-label="${st} étoile${st>1?'s':''} sur 3">${[0,1,2].map(i=>starSvg(i<st)).join('')}</span></button>`;});
   h+=`</div><div class="hsum"><div><span>Sans les gestes des habitants</span><b>${s0.crisis} mois de crise · équilibre ${s0.glob} / 100</b></div><div><span>Avec tes choix</span><b>${SC.crisis} mois de crise · équilibre ${SC.glob} / 100</b></div></div>
   <button class="btn wide" id="pPlay">${PLAYICO}Jouer l'année avec ces gestes</button>`;
  } else {
@@ -234,7 +234,7 @@ function renderScen(){const L=LEVELS[S.lvl],st=stars[L.id]||0;
  $('mTitle').textContent=`${L.n} · niveau ${L.d.toLowerCase()}`;
  $('mGoal').innerHTML=`Objectif : <strong>aucun mois de crise</strong> et un <strong>bassin équilibré</strong> (${goalOf()} / 100 ou plus).${st?` Ton record : ${'★'.repeat(st)}`:''}`;
  const step=S.tab=='sol'?2:1;
- $('mRules').innerHTML=[[1,"Étape 1 : choisis les gestes des habitants pour économiser l'eau."],[0,"Joue l'année : les mois défilent et les rivières changent de couleur."],[2,`Étape 2 : si ça ne passe pas, agis sur le bassin versant avec tes ${S.scen.b} points.`],[0,"Rejoue l'année pour gagner jusqu'à 3 étoiles."]].map(([k,x])=>`<li${k==step?' class="on"':''}>${x}</li>`).join('');}
+ $('mRules').innerHTML=[[1,"Choisis les gestes des habitants."],[0,"Joue l'année."],[2,`Ça ne passe pas ? Agis sur le bassin versant (${S.scen.b} points).`],[0,"Rejoue pour gagner des étoiles."]].map(([k,x])=>`<li${k==step?' class="on"':''}>${x}</li>`).join('');}
 function startGame(i){stop();S.lvl=i;P=freshP(S.scen,S.lvl);S.unlocked=false;S.tab='hab';S.tipK='gestes';S.m=7;S.sel='AMONT';recompute();renderTabs();}
 function setScen(){startGame(S.lvl);}
 
@@ -302,7 +302,11 @@ function sndIco(on){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 function setSnd(on){SND=on;try{localStorage.setItem('simloire-snd',on?'1':'0')}catch(e){}const b=$('bSnd');b.setAttribute('aria-label',on?'Couper le son':'Activer le son');b.dataset.on=on?'1':'0';b.innerHTML=sndIco(on);}
 
 /* ---------- effets visuels ---------- */
-function toast(txt,kind){const box=$('toasts'),t=document.createElement('div');t.className='toast '+(kind||'info');t.textContent=txt;box.appendChild(t);
+let popT=0;
+function clearPops(){clearTimeout(popT);$('pops').innerHTML='';}
+function popHab(id,txt){if(S.play)return;clearPops();const c=CHARS[id],b=document.createElement('div');b.className='popc';b.style.setProperty('--cc',c.col);b.innerHTML=avatarNoId(c.av)+`<span>${esc(txt)}</span>`;b.onclick=clearPops;$('pops').appendChild(b);
+ popT=setTimeout(()=>{b.classList.add('out');popT=setTimeout(clearPops,400);},7000);}
+function toast(txt,kind){if(S.play)return;const box=$('toasts'),t=document.createElement('div');t.className='toast '+(kind||'info');t.textContent=txt;box.appendChild(t);
  while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.classList.add('out'),2800);setTimeout(()=>t.remove(),3300);}
 function floatAt(el,txt,col){if(!el)return;const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='floaty';f.textContent=txt;f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';f.style.color=col||'var(--orange)';document.body.appendChild(f);setTimeout(()=>f.remove(),1100);}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
@@ -356,14 +360,14 @@ function newsFor(m){const lv=n=>R.months[m].lvl[n.id],L=Math.max(...NODES.map(lv
 let lastM=-1;
 function fxMonth(){if(!R)return;const m=S.m,s=seasonOf(m),sc=$('season');if(sc)sc.innerHTML=SIC[s]+'<span>'+s+'</span>';
  const wx=$('wx');if(wx)wx.className='wx '+wxOf(m);
- if(S.play&&m!==lastM){const n=newsFor(m);if(n){toast(n[1],n[0]);n[0]=='crisis'||n[0]=='alert'?SFX.alert():n[0]=='good'?SFX.good():SFX.pick();}}
+ if(S.play&&m!==lastM){const n=newsFor(m);if(n){if(n[0]=='crisis'||n[0]=='alert')SFX.alert();else if(n[0]=='good')SFX.good();}}
  lastM=m;
  document.querySelectorAll('#people .say').forEach(x=>{if(x.dataset.t!==x.textContent){x.dataset.t=x.textContent;x.classList.remove('pop');void x.offsetWidth;x.classList.add('pop');}});}
 
 /* ---------- branchements sur le jeu existant ---------- */
 const _um=updateMonth;updateMonth=function(){_um();fxMonth();};
 const _rc=recompute;recompute=function(l){_rc(l);objUpdate();};
-const _play=play;play=function(){if(!S.play){lastM=-1;SFX.pick();}_play();};
+const _play=play;play=function(){if(!S.play){clearPops();$('toasts').innerHTML='';lastM=-1;SFX.pick();}_play();};
 $('bPlay').onclick=()=>play();
 const _bil=bilan;bilan=function(){_bil();$('toasts').innerHTML='';const {ok}=evalRun();
  if(ok){SFX.win();confetti();}else SFX.lose();
@@ -440,7 +444,7 @@ const CHARS={
    {id:'source',n:"D'où vient l'eau l'été",ic:'reservoir',info:"Une retenue remplie l'hiver permet de moins pomper dans la rivière l'été. Mais une partie s'évapore, et on ne la remplit que quand la rivière est haute.",opts:[['Pompage dans la rivière',1],["Retenue remplie l'hiver",.5,5]],def:0}]},
  ene:{name:'Inès',av:'ines',role:"L'énergie",col:'#1f74b5',mul:true,base:80000,unit:'m³ évaporés par jour en été',short:'m³',key:'ene',who:'centrales électriques',coins:8,tease:"Ma centrale évapore de l'eau pour se refroidir.",
   intro:"Ma centrale fabrique de l'électricité. Pour refroidir ses machines, elle prend de l'eau à la Loire, et une partie s'envole en vapeur par les grandes tours.",
-  defi:"Évapore au moins 30 % d'eau en moins avec tes 8 pièces pour gagner 2 étoiles. 3 étoiles, c'est un vrai défi !",
+  steps:[10,20,30],defi:"Évapore au moins 30 % d'eau en moins avec tes 8 pièces pour gagner 3 étoiles.",
   acts:[
    {id:'tours',n:'Les tours de refroidissement',ic:'tower',info:"La vapeur qui sort des tours, c'est de l'eau qui ne revient pas à la rivière.",opts:[['Réglages standard',1],['Tours entretenues et optimisées',.92,3]],def:0},
    {id:'canicule',n:'Pendant la canicule',ic:'sun',info:"Les jours les plus chauds, d'autres moyens de production peuvent prendre le relais pour soulager la rivière.",opts:[['Production à plein régime',1],['Production adaptée les jours très chauds',.85,1]],def:0},
@@ -473,21 +477,24 @@ function cVal(c,pick){let v=c.mul?c.base:c.hab?10:0;c.acts.forEach(a=>{const o=a
 const cNow=c=>cVal(c,a=>selOf(c,a)),cBase=c=>cVal(c);
 const cSpent=c=>c.acts.reduce((s,a)=>s+(a.opts[selOf(c,a)][2]||0),0);
 const cSave=c=>c.hab?0:1-cNow(c)/cBase(c);
-const cStars=c=>{const v=c.hab?cNow(c):cSave(c)*100;return(c.hab?[50,70,90]:[15,30,45]).filter(t=>v>=t-1e-9).length;};
+const stepsOf=c=>c.steps||(c.hab?[50,70,90]:[15,30,45]);
+// fond derrière l'habitant : vert = 3 étoiles, orange = 1 ou 2, rouge = aucune
+const stCls=c=>{const n=cStars(c);return n>=3?'s3':n?'s1':'s0';};
+const cStars=c=>{const v=c.hab?cNow(c):cSave(c)*100;return stepsOf(c).filter(t=>v>=t-1e-9).length;};
 function optVal(c,o){return c.hab?(o[1]?`+${o[1]} de bien-être`:'rien ne change'):c.mul?(o[1]==1?'au départ':`−${Math.round((1-o[1])*100)} % d'eau`):`${Math.round(o[1]).toLocaleString('fr-FR')} ${c.short}`;}
 function dryP(){const Y=DRY_YEAR,Q=JSON.parse(JSON.stringify(P));Object.assign(Q,Y.c);Q.hyd=Object.assign({},Y.h);return Q;}
 
 function setMode(m){S.mode=m;document.body.dataset.mode=m;
  document.querySelectorAll('.modes [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==m));
  window.scrollTo({top:0,behavior:'smooth'});}
-function openChar(id){if(id=='mil'){toast("Fario ne prend pas d'eau : il a besoin qu'on lui en laisse ! Regarde son humeur pendant l'année.",'info');return;}
+function openChar(id){if(id=='mil'){popHab('mil',"Fario ne prend pas d'eau : il a besoin qu'on lui en laisse ! Regarde son humeur pendant l'année.");return;}clearPops();
  CUR=CHARS[id];if(S.mode!='basin')setMode('basin');$('charMode').hidden=false;document.body.style.overflow='hidden';SFX.pick();renderChar();$('charMode').scrollTop=0;setTimeout(()=>{const b=$('cmBack');if(b)b.focus();},50);}
 function closeChar(){if($('charMode').hidden)return;const c=CUR;$('charMode').hidden=true;document.body.style.overflow='';CUR=null;
  if(S.tab=='hab')renderPanel();
- if(c){const v=Math.round(Math.max(0,cSave(c))*100);toast(v>0?`${c.name} utilise ${v} % d'eau en moins. Joue l'année pour voir l'effet sur la Loire !`:`${c.name} n'a pas encore choisi de gestes économes.`,v>0?'good':'info');}}
+ if(c){const v=Math.round(Math.max(0,cSave(c))*100);popHab(c.id,v>0?`${c.name} utilise ${v} % d'eau en moins. Joue l'année pour voir l'effet sur la Loire !`:`${c.name} n'a pas encore choisi de gestes économes.`);}}
 function renderChar(){const c=CUR,el=$('cmPlay');el.style.setProperty('--cc',c.col);
  const nx=CHARS[HAB_IDS[(HAB_IDS.indexOf(c.id)+1)%HAB_IDS.length]];
- el.innerHTML=`<div class="cm-top card"><div class="cm-nav"><button class="btn ghost" id="cmBack">← Revenir au bassin</button><button class="btn ghost" id="cmNext">Habitant suivant : ${esc(nx.name)} →</button></div><div class="cm-hero"><span class="cav">${avatarNoId(c.av)}</span><div><h2>${esc(c.name)} <small>${esc(c.role)}</small></h2><p class="bubble">${esc(c.intro)}</p><p class="defi"><b>Ton défi :</b> ${esc(c.defi)}</p></div></div></div>
+ el.innerHTML=`<div class="cm-top card"><div class="cm-nav"><button class="btn ghost" id="cmBack">← Revenir au bassin</button><button class="btn ghost" id="cmNext">Habitant suivant : ${esc(nx.name)} →</button></div><div class="cm-hero"><span class="cav ${stCls(c)}" id="cAv">${avatarNoId(c.av)}</span><div><h2>${esc(c.name)} <small>${esc(c.role)}</small></h2><p class="bubble">${esc(c.intro)}</p><p class="defi"><b>Ton défi :</b> ${esc(c.defi)}</p></div></div></div>
  <div class="cm-grid"><div><div class="cm-acts" id="cmActs"></div><p class="cnote">Chiffres arrondis : ce sont des ordres de grandeur pour le jeu.</p></div><aside class="cm-side card" id="cmSide"></aside></div>`;
  $('cmBack').onclick=closeChar;$('cmNext').onclick=()=>openChar(nx.id);
  renderActs();renderSide();}
@@ -503,19 +510,19 @@ function pickOpt(aid,o){const c=CUR,a=c.acts.find(x=>x.id==aid);if(selOf(c,a)===
  const nb=document.querySelector(`#cmActs .opt[data-a="${a.id}"][data-o="${o}"]`),up=v1>=v0;
  floatAt(nb,c.hab?`${up?'+':'−'}${Math.abs(Math.round(v1-v0))} bien-être`:`${up?'−':'+'}${Math.abs(Math.round((v1-v0)*100))} % d'eau`,up?'var(--ok)':'var(--crisis)');
  if(s1>s0){SFX.star();if(s1>(CSTAR[c.id]||0)){CSTAR[c.id]=s1;try{localStorage.setItem('simloire-cstars',JSON.stringify(CSTAR))}catch(e){}}
-  toast(`${c.name} gagne une étoile !`,'good');if(s1==3&&earn('c-'+c.id)){setTimeout(()=>toast(`Nouveau badge : ${c.name}, 3 étoiles !`,'good'),500);confetti();}}
+  const nb3=s1==3&&earn('c-'+c.id);popHab(c.id,nb3?`${c.name} a ses 3 étoiles ! Nouveau badge gagné.`:`${c.name} gagne une étoile !`);if(nb3)confetti();}
  else (up?SFX.pick:SFX.sell)();}
 function renderSide(){const c=CUR,now=cNow(c),base=cBase(c),st=cStars(c),sp=cSpent(c);let h='';
  if(c.hab){h+=`<h3>Le bien-être de Fario</h3><b class="bign">${Math.round(now)} <small>/ 100</small></b><div class="habbar"><i style="width:${now}%"></i>${[50,70,90].map(t=>`<u style="left:${t}%"><em>${t}</em></u>`).join('')}</div>`;}
  else{const sv=cSave(c),lvl=Math.max(.06,Math.min(1,now/Math.max(base,now))),y=12+106*(1-lvl);
   h+=`<h3>Mon eau</h3><div class="tankrow"><svg class="tank" viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="tk"><rect x="12" y="12" width="76" height="106" rx="8"/></clipPath></defs><rect x="8" y="8" width="84" height="114" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="4"/><g clip-path="url(#tk)"><rect x="0" y="${y}" width="100" height="120" fill="#4fa3d6"/><path class="wave" d="M0 ${y}q12.5-6 25 0t25 0 25 0 25 0 25 0 25 0v8H0z" fill="#7cc3f0"/></g></svg>
   <div><b class="bign">${Math.round(now).toLocaleString('fr-FR')}</b><span class="unit">${esc(c.unit)}</span><span class="was">Au départ : ${Math.round(base).toLocaleString('fr-FR')}</span><span class="sv ${sv>=0?'up':'down'}">${sv>=0?'−':'+'}${Math.abs(Math.round(sv*100))} %</span></div></div>
-  <div class="savebar"><i style="width:${Math.max(0,Math.min(60,sv*100))/60*100}%"></i>${[15,30,45].map(t=>`<u style="left:${t/60*100}%"><em>${t} %</em></u>`).join('')}</div>`;}
+  <div class="savebar"><i style="width:${Math.max(0,Math.min(60,sv*100))/60*100}%"></i>${stepsOf(c).map(t=>`<u style="left:${t/60*100}%"><em>${t} %</em></u>`).join('')}</div>`;}
  h+=`<div class="stars3" role="img" aria-label="${st} étoile${st>1?'s':''} sur 3">${[0,1,2].map(i=>starSvg(i<st)).join('')}</div>`;
  h+=`<div class="coins"><span>Pièces</span>${Array.from({length:c.coins},(_,i)=>`<i class="${i<sp?'used':''}"></i>`).join('')}<b>${c.coins-sp} / ${c.coins}</b></div>`;
  h+=effectBox(c);
  h+=`<button class="btn wide" id="cmApply">Valider ces gestes</button><button class="btn ghost wide" id="cmReset">Recommencer</button>`;
- $('cmSide').innerHTML=h;$('cmApply').onclick=closeChar;
+ $('cmSide').innerHTML=h;$('cAv').className='cav '+stCls(c);$('cmApply').onclick=closeChar;
  $('cmReset').onclick=()=>{CSEL[c.id]={};try{localStorage.setItem('simloire-csel',JSON.stringify(CSEL))}catch(e){}if(!c.hab){CR[c.key]=0;recompute(true);}renderActs();renderSide();SFX.sell();};}
 function effectBox(c){
  if(c.hab){const o=['aep','agri','ene','ind','loi'].map(k=>[CHARS[k].name,Math.round(cSave(CHARS[k])*100)]);
@@ -536,11 +543,22 @@ function renderIntro(){const n=BADGES.filter(b=>BG[b.id]).length;
  $('iLev').innerHTML=LEVELS.map((L,i)=>`<button class="lvc lv${i}" role="radio" aria-checked="${S.pick==i}" data-l="${i}"><span class="lvd">${L.d}</span><b>${L.n}</b><small>${L.t}</small><span class="pst" role="img" aria-label="Record : ${stars[L.id]||0} étoile${(stars[L.id]||0)>1?'s':''}">${[0,1,2].map(k=>starSvg(k<(stars[L.id]||0))).join('')}</span></button>`).join('');
  $('iLev').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.pick=+b.dataset.l;SFX.pick();renderIntro();const f=$('iLev').querySelector(`[data-l="${S.pick}"]`);if(f)f.focus();});
  $('iAv').innerHTML=PEOPLE.map(p=>`<button data-c="${p.id}" aria-label="${p.id=='mil'?esc(p.n):'Jouer et choisir les gestes de '+esc(p.n)}" title="${esc(p.n)}">${avatarNoId(p.av)}</button>`).join('');
- $('iAv').querySelectorAll('button').forEach(b=>b.onclick=()=>{closeIntro();startGame(S.pick);setMode('basin');openChar(b.dataset.c);});
+ $('iAv').querySelectorAll('button').forEach(b=>b.onclick=()=>{closeIntro();startGame(S.pick);setMode('basin');openRules(()=>openChar(b.dataset.c));});
  $('iBad').innerHTML=`<p>Mes badges : <b>${n} / ${BADGES.length}</b></p><div class="medals sm">${BADGES.map(b=>medal(b,!!BG[b.id])).join('')}</div>`;}
-function openIntro(){stop();closeChar();S.pick=S.lvl;renderIntro();$('intro').hidden=false;$('iHowBox').hidden=true;setTimeout(()=>$('iBasin').focus(),50);}
+function openIntro(){stop();closeChar();clearPops();S.pick=S.lvl;renderIntro();$('intro').hidden=false;$('iHowBox').hidden=true;$('intro').scrollTop=0;setTimeout(()=>$('iQuiz').focus({preventScroll:true}),50);}
+function goYears(){openIntro();SFX.pick();$('iYear').scrollIntoView({block:'start'});setTimeout(()=>$('iBasin').focus({preventScroll:true}),60);}
 function closeIntro(){$('intro').hidden=true;}
-$('iBasin').onclick=()=>{closeIntro();startGame(S.pick);setMode('basin');SFX.pick();};
+let rNext=null;
+function openRules(next){const L=LEVELS[S.lvl];rNext=next||null;clearPops();
+ $('rLvl').textContent=`${L.n} · niveau ${L.d.toLowerCase()}`;
+ $('rList').innerHTML=["<strong>Choisis les gestes des habitants</strong> pour économiser l'eau.","<strong>Joue l'année</strong> : les mois défilent et les rivières passent du bleu (tout va bien) au rouge (crise).",`<strong>Ça ne passe pas ?</strong> Agis sur le bassin versant avec tes ${S.scen.b} points.`,"<strong>Rejoue l'année</strong> pour gagner jusqu'à 3 étoiles."].map((x,i)=>`<li><b>${i+1}</b><span>${x}</span></li>`).join('');
+ $('rGoal').innerHTML=`<strong>Ton objectif :</strong> aucun mois de crise et un bassin équilibré (${goalOf()} / 100 ou plus).`;
+ $('rdlg').classList.add('open');$('rdlg').firstElementChild.scrollTop=0;setTimeout(()=>$('rGo').focus({preventScroll:true}),60);}
+function closeRules(){if(!$('rdlg').classList.contains('open'))return;$('rdlg').classList.remove('open');const f=rNext;rNext=null;if(f)f();}
+$('rGo').onclick=()=>{SFX.pick();closeRules();};
+$('rdlg').onclick=e=>{if(e.target.id=='rdlg')closeRules();};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeRules();});
+$('iBasin').onclick=()=>{closeIntro();startGame(S.pick);setMode('basin');SFX.pick();openRules();};
 $('iHow').onclick=()=>{const b=$('iHowBox');b.hidden=!b.hidden;SFX.pick();};
 $('iHowBack').onclick=()=>{$('iHowBox').hidden=true;};
 function resetAll(){['simloire-stars','simloire-badges','simloire-csel','simloire-cstars'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
@@ -758,10 +776,10 @@ function qEndView(el){const Z=QZ,solo=Z.pl.length==1,w=Z.win>=0?Z.pl[Z.win]:null
  else{const rk=Z.pl.map((p,k)=>[p,k]).sort((a,b)=>b[0].pos-a[0].pos);
   h+=`<h2>${esc(w.name)} gagne !</h2><p style="margin:0">Sa goutte arrive la première à l'océan.</p><ol class="qrank">${rk.map(([p,k])=>`<li>${pawnSvg(p.col,k+1)}${esc(p.name)}<span>case ${Math.min(QEND,p.pos)} · ${p.ok} / ${p.tot} bonnes réponses</span></li>`).join('')}</ol>`;}
  if(Z.newB.length)h+=`<p class="nbt">${Z.newB.length>1?'Nouveaux badges':'Nouveau badge'} !</p><div class="medals">${Z.newB.map(id=>medal(BADGES.find(b=>b.id==id),true)).join('')}</div>`;
- h+=`<div class="ibtns"><button class="btn big" id="qAgain">Rejouer</button><button class="btn big ghost2" id="qSet">Changer de joueurs</button></div></div>`;
+ h+=`<div class="ibtns"><button class="btn big" id="qGame">Passer au jeu complet</button><button class="btn big ghost2" id="qAgain">Refaire le quiz</button><button class="btn big ghost2" id="qSet">Changer de joueurs</button><button class="btn big ghost2" id="qMenu">Retour au menu</button></div></div>`;
  el.innerHTML=h;el.style.setProperty('--tc','var(--blue)');
- $('qAgain').onclick=qStart;$('qSet').onclick=()=>{QZ=null;renderQzSetup();SFX.pick();};
- if(qKbd)$('qAgain').focus({preventScroll:true});}
+ $('qGame').onclick=()=>{QZ=null;goYears();};$('qMenu').onclick=()=>{QZ=null;renderQzSetup();openIntro();SFX.pick();};$('qAgain').onclick=qStart;$('qSet').onclick=()=>{QZ=null;renderQzSetup();SFX.pick();};
+ if(qKbd)$('qGame').focus({preventScroll:true});}
 
 /* ---------- déroulé d'un tour ---------- */
 function qDraw(){const Z=QZ;if(!Z||qBusy||Z.phase!='draw')return;const t=QTH[Math.random()*QTH.length|0],ti=QTH.indexOf(t),n=qReduce()?0:9+(Math.random()*4|0);let i=0;
@@ -802,6 +820,7 @@ $('iQuiz').onclick=()=>{closeIntro();setMode('quiz');SFX.pick();};
 /* ---------- retour en balayant vers la gauche (écrans tactiles) ---------- */
 function backTarget(){
  if(!$('intro').hidden)return $('iHowBox').hidden?null:['Fermer',()=>{$('iHowBox').hidden=true;}];
+ if($('rdlg').classList.contains('open'))return ['Fermer les règles',closeRules];
  if($('dlg').classList.contains('open'))return ['Fermer le bilan',()=>$('dlg').classList.remove('open')];
  if(!$('charMode').hidden)return ['Revenir au bassin',closeChar];
  if(S.mode=='quiz')return ['Menu',openIntro];
@@ -831,7 +850,7 @@ setSnd(SND);setMode('basin');objUpdate();renderCR();fxMonth();openIntro();
 
 /* ---------- accessibilité : garder le focus clavier dans les fenêtres ouvertes ---------- */
 (function(){
- const MODALS=['dlg','charMode','intro'];// de la plus haute à la plus basse
+ const MODALS=['rdlg','dlg','charMode','intro'];// de la plus haute à la plus basse
  const isOpen=el=>el&&(el.classList.contains('dlg')?el.classList.contains('open'):!el.hidden);
  const top=()=>MODALS.map(id=>$(id)).find(isOpen);
  const focusables=el=>[...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(e=>e.getClientRects().length);
