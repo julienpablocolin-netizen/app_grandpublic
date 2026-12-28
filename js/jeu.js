@@ -538,7 +538,7 @@ function renderIntro(){const n=BADGES.filter(b=>BG[b.id]).length;
  $('iAv').innerHTML=PEOPLE.map(p=>`<button data-c="${p.id}" aria-label="${p.id=='mil'?esc(p.n):'Jouer et choisir les gestes de '+esc(p.n)}" title="${esc(p.n)}">${avatarNoId(p.av)}</button>`).join('');
  $('iAv').querySelectorAll('button').forEach(b=>b.onclick=()=>{closeIntro();startGame(S.pick);setMode('basin');openChar(b.dataset.c);});
  $('iBad').innerHTML=`<p>Mes badges : <b>${n} / ${BADGES.length}</b></p><div class="medals sm">${BADGES.map(b=>medal(b,!!BG[b.id])).join('')}</div>`;}
-function openIntro(){stop();closeChar();S.pick=S.lvl;renderIntro();$('intro').hidden=false;$('iHowBox').hidden=true;setTimeout(()=>$('iBasin').focus(),50);}
+function openIntro(){stop();closeChar();S.pick=S.lvl;renderIntro();$('intro').hidden=false;$('iHowBox').hidden=true;setTimeout(()=>{$('iBasin').focus({preventScroll:true});$('intro').scrollTop=0;},50);}
 function closeIntro(){$('intro').hidden=true;}
 $('iBasin').onclick=()=>{closeIntro();startGame(S.pick);setMode('basin');SFX.pick();};
 $('iHow').onclick=()=>{const b=$('iHowBox');b.hidden=!b.hidden;SFX.pick();};

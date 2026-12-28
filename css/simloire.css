@@ -34,6 +34,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .btn.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8600f}
 .btn.big.alt{background:var(--blue);box-shadow:0 5px 0 #124a78}
 .btn.big.ghost2{background:var(--panel);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+#iInst[hidden],#iInstBox[hidden]{display:none}
 .iav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin:20px 0 4px}
 .iav button{background:none;border:0;padding:0;width:66px;height:74px;border-radius:14px}
 .iav button:hover{background:var(--bg)}

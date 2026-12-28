@@ -6,6 +6,11 @@
 <title>SimLoire, le jeu</title>
 <meta name="description" content="Jeu vidéo pédagogique du bassin de la Loire, façon Sims : écran d'accueil, missions où l'on règle pluie, chaleur et usages puis construit haies, zones humides ou retenues dans les zones amont, médiane et aval, et un mode où l'on incarne un des six habitants pour choisir ses gestes d'économie d'eau. Carte 3D animée avec météo, flash info, étoiles, badges et confettis. Pour un stand sur le partage de l'eau.">
 <meta name="theme-color" content="#1f74b5">
+<meta name="apple-mobile-web-app-title" content="SimLoire">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="SimLoire, le jeu du partage de l'eau">
+<meta property="og:description" content="Deviens le gardien de la Loire et partage l'eau entre la nature et les humains, de la source jusqu'à l'océan.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icone-180.png">
@@ -34,7 +39,12 @@
   <p class="ilead">Pluie, chaleur, champs, villes, centrales… Deviens le gardien de la Loire et partage l'eau entre la nature et les humains, de la source jusqu'à l'océan.</p>
   <p class="ilevt">Choisis ton année : c'est ton niveau de difficulté</p>
   <div class="ilev" id="iLev" role="radiogroup" aria-label="Choisis ton année"></div>
-  <div class="ibtns"><button class="btn big" id="iBasin">Jouer</button><button class="btn big quiz" id="iQuiz">C'est quoi ton niv'eau ?</button><button class="btn big ghost2" id="iHow">Comment jouer ?</button></div>
+  <div class="ibtns"><button class="btn big" id="iBasin">Jouer</button><button class="btn big quiz" id="iQuiz">C'est quoi ton niv'eau ?</button><button class="btn big ghost2" id="iHow">Comment jouer ?</button><button class="btn big ghost2" id="iInst" hidden>Installer l'app</button></div>
+  <div class="ihow" id="iInstBox" hidden><ol>
+   <li><b>1</b><span>Dans Safari, touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</span></li>
+   <li><b>2</b><span>Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong>.</span></li>
+   <li><b>3</b><span>Ouvre SimLoire depuis sa nouvelle icône : le jeu marche même sans Internet.</span></li>
+  </ol><button class="btn ghost" id="iInstBack">Fermer</button></div>
   <div class="ihow" id="iHowBox" hidden><ol>
    <li><b>1</b><span><strong>Choisis ton année</strong> : moyenne (facile), comme en 2026 (moyen) ou climat 2100 (difficile).</span></li>
    <li><b>2</b><span><strong>Commence par les habitants</strong> : choisis les gestes de Léa, Paul, Inès, Karim et Tom pour économiser l'eau.</span></li>
@@ -156,12 +166,7 @@
 <script src="js/modele.js"></script>
 <script src="js/donnees.js"></script>
 <script src="js/jeu.js"></script>
-<script>
-// hors ligne : le service worker garde le jeu en cache (ne marche qu'en http(s), pas en ouvrant le fichier)
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
-</script>
+<script src="js/app.js"></script>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 </body>
 </html>
