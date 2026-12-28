@@ -4,7 +4,6 @@
 const VERSION = 'simloire-v2';
 const FICHIERS = [
   './',
-  'sources.html',
   'css/simloire.css',
   'js/modele.js',
   'js/donnees.js',
@@ -23,18 +22,10 @@ const FICHIERS = [
   'manifest.webmanifest'
 ];
 
-// Netlify peut rediriger /sources.html vers /sources. Un navigateur refuse d'ouvrir une page
-// à partir d'une réponse redirigée : on en garde donc une copie « propre ».
-async function telecharger(cache, fichier) {
-  const rep = await fetch(new Request(fichier, { cache: 'reload' }));
-  if (!rep.ok) throw new Error(fichier + ' : ' + rep.status);
-  await cache.put(fichier, rep.redirected ? new Response(await rep.blob(), { headers: rep.headers }) : rep);
-}
-
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(VERSION)
-      .then((c) => Promise.all(FICHIERS.map((f) => telecharger(c, f))))
+      .then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -53,7 +44,7 @@ async function repondre(requete) {
   const url = new URL(requete.url);
   url.search = '';
   url.pathname = url.pathname.replace(/\/index(\.html)?$/, '/');
-  const enCache = await cache.match(url.href) || await cache.match(url.href + '.html');
+  const enCache = await cache.match(url.href);
   if (enCache) return enCache;
   try {
     return await fetch(requete);

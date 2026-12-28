@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 
 const racine = path.join(__dirname, '..');
 const dist = path.join(racine, 'dist');
-const CONTENU = ['index.html', 'sources.html', '404.html', 'manifest.webmanifest', 'sw.js', '_headers', 'css', 'js', 'fonts', 'icons'];
+const CONTENU = ['index.html', '404.html', 'manifest.webmanifest', 'sw.js', '_headers', 'css', 'js', 'fonts', 'icons'];
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist);

@@ -36,25 +36,28 @@
   <div class="ilogo"><svg viewBox="0 0 38 44" aria-hidden="true"><path d="M19 2C12 14 4 22 4 29a15 15 0 0 0 30 0C34 22 26 14 19 2Z" fill="#4fa3d6" stroke="#fff" stroke-width="3"/><path d="M11 30c0 5 4 8 8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
   <h1 id="iT">SimLoire</h1>
   <p class="itag">Le jeu du partage de l'eau</p>
-  <p class="ilead">Pluie, chaleur, champs, villes, centrales… Deviens le gardien de la Loire et partage l'eau entre la nature et les humains, de la source jusqu'à l'océan.</p>
-  <p class="ilevt">Choisis ton année : c'est ton niveau de difficulté</p>
+  <p class="ilead">Deviens le gardien du bassin de la Loire !</p>
+  <div class="iquiz"><p class="ilevt"><span class="ist">1</span>Teste-toi avant de jouer</p>
+   <p>Un quiz pour t'échauffer sur l'eau, les rivières et le climat avant de te lancer dans le jeu complet.</p>
+   <button class="btn big quiz" id="iQuiz">C'est quoi ton niv'eau ?</button></div>
+  <p class="ilevt" id="iYear"><span class="ist">2</span>Joue au jeu complet : choisis ton année</p>
   <div class="ilev" id="iLev" role="radiogroup" aria-label="Choisis ton année"></div>
-  <div class="ibtns"><button class="btn big" id="iBasin">Jouer</button><button class="btn big quiz" id="iQuiz">C'est quoi ton niv'eau ?</button><button class="btn big ghost2" id="iHow">Comment jouer ?</button><button class="btn big ghost2" id="iInst" hidden>Installer l'app</button></div>
+  <div class="ibtns"><button class="btn big" id="iBasin">Jouer</button><button class="btn big ghost2" id="iHow">Comment jouer ?</button><button class="btn big ghost2" id="iInst" hidden>Installer l'app</button></div>
   <div class="ihow" id="iInstBox" hidden><ol>
    <li><b>1</b><span>Dans Safari, touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</span></li>
    <li><b>2</b><span>Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong>.</span></li>
    <li><b>3</b><span>Ouvre SimLoire depuis sa nouvelle icône : le jeu marche même sans Internet.</span></li>
   </ol><button class="btn ghost" id="iInstBack">Fermer</button></div>
   <div class="ihow" id="iHowBox" hidden><ol>
-   <li><b>1</b><span><strong>Choisis ton année</strong> : moyenne (facile), comme en 2026 (moyen) ou climat 2100 (difficile).</span></li>
-   <li><b>2</b><span><strong>Commence par les habitants</strong> : choisis les gestes de Léa, Paul, Inès, Karim et Tom pour économiser l'eau.</span></li>
-   <li><b>3</b><span><strong>Joue l'année</strong> : les mois défilent et les rivières changent de couleur. Objectif : aucun mois de crise et un bassin équilibré.</span></li>
-   <li><b>4</b><span><strong>Si ça ne passe pas, agis sur le bassin versant</strong> : haies, zones humides, têtes de bassin, règles de partage… puis rejoue pour gagner des étoiles.</span></li>
+   <li><b>1</b><span><strong>Teste-toi avec le quiz</strong> « C'est quoi ton niv'eau ? » pour t'échauffer. Tu peux aussi passer directement au jeu.</span></li>
+   <li><b>2</b><span><strong>Choisis ton année</strong> : moyenne (facile), comme en 2026 (moyen) ou climat 2100 (difficile).</span></li>
+   <li><b>3</b><span><strong>Commence par les habitants</strong> : choisis les gestes de Léa, Paul, Inès, Karim et Tom pour économiser l'eau.</span></li>
+   <li><b>4</b><span><strong>Joue l'année</strong> : les mois défilent et les rivières changent de couleur. Objectif : aucun mois de crise et un bassin équilibré.</span></li>
+   <li><b>5</b><span><strong>Si ça ne passe pas, agis sur le bassin versant</strong> : haies, zones humides, têtes de bassin, règles de partage… puis rejoue pour gagner des étoiles.</span></li>
   </ol><p class="small" style="margin:0 0 10px">Sur téléphone ou tablette : balaie l'écran vers la gauche pour revenir en arrière.</p><button class="btn ghost" id="iHowBack">Fermer</button></div>
   <div class="iav" id="iAv"></div>
   <div class="ibad" id="iBad"></div>
   <button class="btn ghost" id="iReset" style="margin-top:14px">Recommencer à zéro</button>
-  <p class="small" style="margin:10px 0 0"><a href="sources.html">D'où viennent les chiffres ?</a></p>
  </div>
 </div>
 
@@ -83,7 +86,7 @@
    <button class="btn ghost" id="bSpeed" title="Vitesse">x1</button><button class="btn ghost" id="b3d" aria-pressed="true">Vue 3D</button></div></div>
   <div class="board d3" id="board"><svg id="map" viewBox="0 0 800 580" role="group" aria-label="Carte simplifiée du bassin de la Loire, des affluents et des points de mesure"></svg><div class="wx" id="wx" aria-hidden="true"></div></div>
   <div class="months" id="months" aria-label="Mois de l'année"></div>
-  <div class="legend"><span><i style="background:var(--ok)"></i>À l'équilibre</span><span><i style="background:var(--warn)"></i>Un peu basse</span><span><i style="background:var(--alert)"></i>Alerte</span><span><i style="background:var(--alert2)"></i>Alerte renforcée</span><span><i style="background:var(--crisis)"></i>Crise</span><span>Touche une épingle pour voir le débit de la rivière.</span></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>À l'équilibre</span><span><i style="background:var(--warn)"></i>Un peu basse</span><span><i style="background:var(--alert)"></i>Alerte</span><span><i style="background:var(--alert2)"></i>Alerte renforcée</span><span><i style="background:var(--crisis)"></i>Crise</span></div>
   <div class="slegend" id="sLeg"></div>
  </section>
 
@@ -123,10 +126,18 @@
   <div class="card"><h3>La solidarité de bassin</h3><p>L'eau prise en amont ne coule plus vers l'aval. Les décisions d'un territoire ont des effets sur tous les autres : on partage la même rivière, de la source jusqu'à l'estuaire.</p></div>
   <div class="card"><h3>Pas de solution magique</h3><p>Sobriété, solutions fondées sur la nature (haies, zones humides, reméandrage), stockage et partage : c'est le mélange des leviers, discuté ensemble, qui permet de résorber le déficit.</p></div>
  </div>
- <p class="note">Modèle simplifié à visée pédagogique, inspiré des enjeux de l'étude HMUC des axes Loire et Allier : les débits de référence sont calés sur des ordres de grandeur réels (modules, débits mensuels) et les seuils de Nevers, Cuffy, Gien et Montjean reprennent les valeurs de gestion (le débit à l'équilibre correspond au débit objectif d'étiage) ; les autres seuils et les débits d'alerte renforcée sont parfois approchés. Ce ne sont pas les résultats chiffrés de l'étude. <a href="sources.html">D'où viennent les chiffres ?</a></p>
+ <p class="note">Ce jeu est une simulation pédagogique : il ne se base pas sur la réalité.</p>
 </section>
 </main>
 
+<div class="pops" id="pops" aria-live="polite"></div>
+<div class="dlg" id="rdlg" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="card">
+ <h2 id="rT" style="font-size:30px">Les règles du jeu</h2>
+ <p class="small" id="rLvl" style="margin:2px 0 0"></p>
+ <div class="ihow"><ol id="rList"></ol></div>
+ <p class="rgoal" id="rGoal"></p>
+ <button class="btn big" id="rGo">C'est parti !</button>
+</div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="card">
  <h2 id="dT" style="font-size:30px">Bilan de l'année</h2>
  <div class="stars" id="dStars"></div>
